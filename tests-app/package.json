@@ -7,9 +7,9 @@
       "test:watch:browser": "METEOR_PACKAGE_DIRS=../packages TEST_WATCH=1 meteor test --driver-package meteortesting:mocha --raw-logs"
     },
     "dependencies": {
-        "@babel/runtime": "^7.28.6",
+        "@babel/runtime": "^7.29.19",
         "jquery": "^3.7.1",
-        "meteor-node-stubs": "^1.2.26"
+        "meteor-node-stubs": "^1.2.32"
     },
     "devDependencies": {
       "puppeteer": "^25.3.0",
