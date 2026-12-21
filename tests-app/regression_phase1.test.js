@@ -8,11 +8,6 @@ import { Random } from 'meteor/random'
 import expect from 'expect'
 
 describe('Phase 1 Bug Fix Regressions', function () {
-  /**
-   * Bug #1: find.js async function detection was using .includes('Async')
-   * which would incorrectly identify sync functions with 'Async' in their name
-   * Fix: Use strict equality check fn.constructor.name === 'AsyncFunction'
-   */
   describe('find.js async function detection', function () {
     it('should correctly identify sync functions even if named with Async', async function () {
       const collection = new Mongo.Collection(null)
@@ -45,6 +40,25 @@ describe('Phase 1 Bug Fix Regressions', function () {
         collection.before.find(asyncHook)
         collection.find({})
       }).toThrow('Cannot use async function as before.find hook')
+    })
+
+    it('rejects a promise returned by a transpiled before.find hook', function () {
+      const collection = new Mongo.Collection(null)
+      collection.before.find(() => Promise.resolve())
+      expect(() => collection.find({})).toThrow('Cannot use async function as before.find hook')
+    })
+
+    it('waits for a promise returned by a transpiled after.find hook', async function () {
+      const collection = new Mongo.Collection(null)
+      let finished = false
+      collection.after.find(() => new Promise(resolve => {
+        setTimeout(() => {
+          finished = true
+          resolve()
+        }, 10)
+      }))
+      await collection.find({}).fetchAsync()
+      expect(finished).toBe(true)
     })
 
     it('should correctly await async after.find hooks', async function () {
