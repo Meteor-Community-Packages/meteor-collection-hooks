@@ -1,3 +1,4 @@
+import { Meteor } from 'meteor/meteor'
 import { CollectionHooks } from './collection-hooks'
 
 const ASYNC_METHODS = ['countAsync', 'fetchAsync', 'forEachAsync', 'mapAsync']
@@ -38,7 +39,13 @@ CollectionHooks.defineWrapper('find', function (userId, originalMethod, instance
     if (isAsyncFunction(hookEntry.fn)) {
       throw new Error('Cannot use async function as before.find hook')
     }
-    hookEntry.fn.call(this, userId, selector, options)
+    // Meteor 3.6 can transpile an async hook into a regular function.
+    const result = hookEntry.fn.call(this, userId, selector, options)
+    if (typeof result?.then === 'function') {
+      // The hook has already started. Handle a rejection before throwing synchronously.
+      Promise.resolve(result).catch(error => Meteor._debug('Rejected before.find hook', error))
+      throw new Error('Cannot use async function as before.find hook')
+    }
   })
 
   const cursor = originalMethod.call(this, selector, options)
@@ -53,10 +60,9 @@ CollectionHooks.defineWrapper('find', function (userId, originalMethod, instance
 
         // Apply after hooks (supports both sync and async)
         for (const hookEntry of hooks.after) {
-          if (isAsyncFunction(hookEntry.fn)) {
-            await hookEntry.fn.call(this, userId, selector, options, this)
-          } else {
-            hookEntry.fn.call(this, userId, selector, options, this)
+          const hookResult = hookEntry.fn.call(this, userId, selector, options, this)
+          if (typeof hookResult?.then === 'function') {
+            await hookResult
           }
         }
 

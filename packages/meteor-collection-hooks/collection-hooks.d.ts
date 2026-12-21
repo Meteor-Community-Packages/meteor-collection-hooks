@@ -1,33 +1,33 @@
-declare module 'meteor/matb33:collection-hooks' {
-    import { Meteor } from "meteor/meteor"
-    type Options = {
-        fetchPrevious?: boolean
-        [key: string]: any
-    }
-    type TGlobalOptions = {
-        all?: Options
-        insert?: Options
-        update?: Options
-        upsert?: Options
-        find?: Options
-        findOne?: Options
-        remove?: Options
-    }
-    interface CollectionHooks {
-        defaultUserId?: string
-        directEnv?: Meteor.EnvironmentVariable<any>
-        GlobalOptions?: TGlobalOptions
-        defaults?: {
-            all?: TGlobalOptions
-            before?: TGlobalOptions
-            after?: TGlobalOptions
-        }
+import { Meteor } from "meteor/meteor"
+
+export type Options = {
+    fetchPrevious?: boolean
+    [key: string]: any
+}
+export type TGlobalOptions = {
+    all?: Options
+    insert?: Options
+    update?: Options
+    upsert?: Options
+    find?: Options
+    findOne?: Options
+    remove?: Options
+}
+export interface CollectionHooks {
+    defaultUserId?: string
+    directEnv?: Meteor.EnvironmentVariable<any>
+    GlobalOptions?: TGlobalOptions
+    defaults?: {
+        all?: TGlobalOptions
+        before?: TGlobalOptions
+        after?: TGlobalOptions
     }
 }
 
+export const CollectionHooks: CollectionHooks
+
 declare module 'meteor/mongo' {
-    import {CollectionHooks} from "meteor/matb33:collection-hooks";
-    module Mongo {
+    namespace Mongo {
         type GenericFunction = (...args: any) => any
         type THookThis<T, UnderlyingMethod extends GenericFunction> = {
             originalMethod: UnderlyingMethod,

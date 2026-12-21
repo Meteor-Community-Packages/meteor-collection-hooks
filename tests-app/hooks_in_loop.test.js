@@ -37,6 +37,7 @@ if (Meteor.isClient) {
 
   describe('hooks in loop', function () {
     it('issue #67 - hooks should get called when mutation method called in a tight loop', async function () {
+      this.timeout(10000) // Each of the 30 writes waits for a server round trip.
       let c1 = 0
 
       collection.before.update(function (userId, doc, fieldNames, modifier) {

@@ -1,3 +1,7 @@
+## v3.0.0
+
+- **Breaking** This release requires Meteor 3.6 or later. Run `meteor types` in your app to use the bundled TypeScript declarations. The package no longer depends on `zodern:types`.
+- Detect promise-returning `before.find` hooks and await `after.find` hooks even when the client compiler transforms async functions.
 
 ## v2.1.0
 
